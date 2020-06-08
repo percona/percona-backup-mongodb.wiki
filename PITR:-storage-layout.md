@@ -33,7 +33,7 @@ pbm <-- prefix
                    |
                     --- 18413
                           |
-                           --- 1590883231.1590883831.oplog.snappy        <-- oplog chunk
+                           --- 1590883231.1590883831.oplog.snappy    <-- oplog chunk
                           |
                            --- 1590883831.1590884431.oplog.snappy
                           |
