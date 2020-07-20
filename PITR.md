@@ -54,3 +54,17 @@ In order to make any restore (point-in-time or snapshot), PITR should be turned 
 4. `pbm config --set=pitr.enabled=true`
 
 There is no "automatisation" on that matter so given operation should be done manually.
+
+# Delete
+Deletion of any snapshot will invalidate all PITR chunks that carry its lineage from it. So all such chunks will be deleted along with the snapshot regardless PITR is ON to not.
+
+`pbm delete-backup --older-than ...`:
+1. Delete all snapshots older than the given time.
+2. Find the oldest snapshot.
+3. Delete all PITR chunks which are made before the snapshot.
+
+`pbm delete <backup-name>`
+1. Delete given snapshot.
+2. Delete all PITR chunks which are made after that snapshot until the next snapshot.
+
+**If PITR is ON the last (most recent) won't be deleted**
