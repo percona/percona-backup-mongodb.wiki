@@ -67,4 +67,4 @@ Deletion of any snapshot will invalidate all PITR chunks that carry its lineage 
 1. Delete given snapshot.
 2. Delete all PITR chunks which are made after that snapshot until the next snapshot.
 
-**If PITR is ON the last (most recent) won't be deleted**
+**If PITR is ON the most recent snapshot won't be deleted** 
