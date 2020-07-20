@@ -33,8 +33,24 @@ On each agent the snapshot process does the next:
 5. Despite any further plot development, before exit, it clears the backup's intent to unblock PITR routine.
 
 PITR slicer routine receiving a wake-up any other interrupt signal in turn does:
-1. Checks if it still got a lock. And if no (remember a snapshot process will remove a pitr lock and acquire its own):
+Checks if it still got a lock. And if no (remember a snapshot process will remove a PITR-lock and acquire its own):
 - if there is another lock and it is the backup operation - wait for the backup to start, make the last slice up unlit backup StartTS and return;
-- if there is no other lock, we have to wait for the snapshot backup - see above (snapshot cmd can delete pitr lock but might not yet acquire the own one)
-- if there another lock and that is pitr - return, probably the split happened and a new worker was elected
-- any other case (including no lock) is the undefined behaviour - return
+- if there is no other lock, we have to wait for the snapshot backup - see above (snapshot cmd can delete PITR-lock but might not yet acquire the own one)
+- if there another lock and that is PITR - return, probably the split happened and a new worker was elected
+- any other case (including no lock) is the undefined behaviour - return instantly.
+
+After the snapshot is finished all backups intents will be cleared along with the backup locks. So arbitrary PITR process will be able to acquire the PITR-lock and continue slicing from the snapshot's last captured event.
+
+## Reliability
+Basically all agents in any replicaset constantly check if PITR is on and if so, if any agent does the job and the lock isn't stale. If agent currently in charge of the operation or the lock is stale some agent will (re)start slicing.
+
+# Restore
+Since any restore drastically changes the timeline there is no way to continue PITR slicing not having a snapshot after the restore.
+
+In order to make any restore (point-in-time or snapshot), PITR should be turned off (`pbm config --set=pitr.enabled=false`). And to resume PITR after the restore snapshot should be made first (`pbm backup`). So we have the next consequence:
+1. `pbm config --set=pitr.enabled=false`
+2. `pbm restore ...`
+3. `pbm backup`
+4. `pbm config --set=pitr.enabled=true`
+
+There is no "automatisation" on that matter so given operation should be done manually.
