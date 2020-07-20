@@ -1,7 +1,7 @@
 All PITR related chunks are stored in `pbmPitr` prefix/subfolder inside the pbm storage.
 Each replset stores its chunks inside a separate subfolder. Inside chunks split by month and day prefix.
 
-The chunk names follows pattern `<yyyymmddhhiiss>`.`<yyyymmddhhiiss>`.`oplog`.`<archive_fomat_suffix>`, for example `20200619190615.20200619191615.oplog.snappy`. 
+The chunk names follows pattern `<yyyymmddhhiiss>`-`<i>`.`<yyyymmddhhiiss>`-`<i>`.`oplog`.`<archive_fomat_suffix>`, for example `20200619190615-1.20200619191615-3.oplog.snappy`. 
 
 Where start_timestamp_unix and end_timestamp_unix is the cluster time' timestamp of respectively first and the last event captured by the the chunk.
 
@@ -40,11 +40,11 @@ pbm <-- prefix
              |
               --- 20200619
                        |
-                        --- 20200619112430.20200619185614.oplog.snappy    <-- oplog chunk
+                        --- 20200619112430-1.20200619185614-2.oplog.snappy    <-- oplog chunk
                        |
-                        --- 20200619185614.20200619190615.oplog.snappy
+                        --- 20200619185614-2.20200619190615-15.oplog.snappy
                        |
-                        --- 20200619190615.20200619191615.oplog.snappy
+                        --- 20200619190615-3.20200619191615-1.oplog.snappy
              |
               --- 20200620
                 . . . 
