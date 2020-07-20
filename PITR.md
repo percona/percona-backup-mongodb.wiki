@@ -44,6 +44,9 @@ After the snapshot is finished all backups intents will be cleared along with th
 ## Reliability
 Basically all agents in any replicaset constantly check if PITR is on and if so, if any agent does the job and the lock isn't stale. If agent currently in charge of the operation or the lock is stale some agent will (re)start slicing.
 
+## Consistency 
+The PITR slicers won't maintain any coordination in order to achieve consistency between replicasets' chunks. Defining a proper point to recover to is lays on the restore process.
+
 # Restore
 Since any restore drastically changes the timeline there is no way to continue PITR slicing not having a snapshot after the restore.
 
@@ -68,3 +71,26 @@ Deletion of any snapshot will invalidate all PITR chunks that carry its lineage 
 2. Delete all PITR chunks which are made after that snapshot until the next snapshot.
 
 **If PITR is ON the most recent snapshot won't be deleted** 
+
+# Listing
+Listing example:
+```
+$ pbm list
+Backup snapshots:
+  2020-07-10T12:19:10Z
+  2020-07-14T10:44:44Z
+  2020-07-14T14:26:20Z
+  2020-07-17T16:46:59Z
+PITR <on>:
+  2020-07-14T14:26:40 - 2020-07-16T17:27:26
+  2020-07-17T16:47:20 - 2020-07-17T16:57:55
+```
+
+Regardless of PITR is ON or not, if there are some chunks PBM will display valid time ranges withing Point-In-Time Recovery could be made to. Obviously recovery can't be made to any the arbitrary point in time within the snapshot. Hence any snapshot will split PITR time ranges.
+
+Since the timeline integrity guaranteed by the PITR slicing, we have to only to walk thru available chunks all replicaset and until the next chunks start time is equal to the previous end time we add them to the same range. Then replicaset ranges are being merged by overlapping ranges. So, for example, having next ranges:
+- config `2020-07-14T14:26:38 - 2020-07-16T17:27:26`
+- rs1 `2020-07-14T14:26:40 - 2020-07-16T17:27:30`
+- rs2 `2020-07-14T14:26:39 - 2020-07-16T17:27:39`
+
+we are going to have merged range `2020-07-14T14:26:40 - 2020-07-16T17:27:26`
